@@ -102,6 +102,8 @@ Earlier module versions carried voice over a separate port **3478/UDP**. After u
 
 The external and internal port numbers must match, and the PBX's external address (public IP or name) must be set in the MikoPBX network settings.
 
+If MikoPBX runs in Docker in bridge mode, publish the container port over both protocols: `-p 8988:8988/tcp -p 8988:8988/udp`. With `network_mode: host`, nothing extra is needed.
+
 The PBX RTP port range and the TURN relay ports do **not** need to be forwarded for the softphone: voice goes through the module external port (UDP), and the relay hands it to Asterisk inside the PBX itself. The RTP range is only needed by SIP phones and providers that connect to the PBX directly from outside.
 
 Additionally, the **Softphone RTP** service must be enabled in the PBX's built-in firewall — see [Step 4. Firewall configuration](mikotalk-softphone.md#install-firewall).
