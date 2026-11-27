@@ -63,7 +63,7 @@ If the indicators are still not green after a couple of minutes, reload the page
 
 ### Step 4. Firewall configuration <a href="#install-firewall" id="install-firewall"></a>
 
-In the PBX's own firewall settings (**"System" → "Network & Firewall" → "Firewall"**), enable the **Softphone RTP** service for the **"Internet"** profile — or at least for **"Trusted networks"** if employees only place calls from the office network. The service opens the external API port and the STUN/TURN port **3478**; without it the app cannot connect to the PBX and calls have no audio.
+In the PBX's own firewall settings (**"System" → "Network & Firewall" → "Firewall"**), enable the **Softphone RTP** service for the **"Internet"** profile — or at least for **"Trusted networks"** if employees only place calls from the office network. The service opens the module external port (default **8988**) over TCP and UDP; without it the app cannot connect to the PBX and calls have no audio.
 
 <figure><img src="../../.gitbook/assets/softphone-firewall (1).png" alt=""><figcaption><p>The Softphone RTP service in the PBX firewall settings</p></figcaption></figure>
 
@@ -87,16 +87,22 @@ The module is installed from the marketplace. A **trial license** is activated a
 
 ## Internet access to the PBX <a href="#system-requirements" id="system-requirements"></a>
 
-For calls over mobile data, the PBX must be reachable from the internet: a **public static IP address** or port forwarding from an external IP/domain to the PBX (1:1 NAT). Two ports are enough to open and forward:
+For calls over mobile data, the PBX must be reachable from the internet: a **public static IP address** or port forwarding from an external IP/domain to the PBX (1:1 NAT). Opening and forwarding **a single port** is enough — the module external port (default **8988**), over both protocols:
 
-| Port                                  | Protocol | Purpose                                                                                                                                                                                                      |
-| ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| External API port (default **8988**)  | TCP      | App connectivity: authentication, auto-configuration link, history, statuses and SIP signaling. The port is configured in the module settings — see [External server](mikotalk-softphone.md#external-server) |
-| **3478** (STUN/TURN, built-in coturn) | UDP      | Call audio: the app sends voice through the TURN relay built into the PBX                                                                                                                                    |
+| Protocol | Purpose                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------- |
+| TCP      | App connectivity: authentication, auto-configuration link, history, statuses and SIP signaling |
+| UDP      | Call audio: STUN and the TURN relay built into the PBX (coturn)                                |
+
+The port is configured in the module settings — see [External server](mikotalk-softphone.md#external-server). If you change the port, update the forwarding for both TCP and UDP.
+
+{% hint style="warning" %}
+Earlier module versions carried voice over a separate port **3478/UDP**. After updating the module, forward the module external port over UDP as well — otherwise calls over mobile data will have no audio. Forwarding 3478 is no longer needed.
+{% endhint %}
 
 The external and internal port numbers must match, and the PBX's external address (public IP or name) must be set in the MikoPBX network settings.
 
-The PBX RTP port range and the TURN relay ports do **not** need to be forwarded for the softphone: voice goes through port 3478, and the relay hands it to Asterisk inside the PBX itself. The RTP range is only needed by SIP phones and providers that connect to the PBX directly from outside.
+The PBX RTP port range and the TURN relay ports do **not** need to be forwarded for the softphone: voice goes through the module external port (UDP), and the relay hands it to Asterisk inside the PBX itself. The RTP range is only needed by SIP phones and providers that connect to the PBX directly from outside.
 
 Additionally, the **Softphone RTP** service must be enabled in the PBX's built-in firewall — see [Step 4. Firewall configuration](mikotalk-softphone.md#install-firewall).
 
@@ -138,7 +144,7 @@ The parameters the app uses to reach the PBX from the internet:
 | Field          | Purpose                                                                                                                                           |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Host**       | Domain name or public IP address of the PBX. Determined automatically by default                                                                  |
-| **Port**       | External web interface port, if the PBX is not published on the standard port                                                                     |
+| **Port**       | Module external port (default 8988): TCP for app connections, UDP for voice (STUN/TURN). Forward it over both protocols                           |
 | **Connection** | Plain or secure (HTTPS). Values are used for QR code generation immediately, even before saving                                                   |
 | **URI**        | The API address with a secret URL prefix. The refresh button generates a new prefix — all previously issued auto-configuration links stop working |
 
