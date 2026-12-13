@@ -4,12 +4,6 @@ description: Installing MikoPBX as a guest machine in VirtualBOX
 
 # VirtualBOX
 
-{% hint style="warning" %}
-Use versions of MikoPBX below 2024.1.114 for installation on VirtualBOX
-
-Version 2024.1.114 temporarily does not support installation on VirtualBOX
-{% endhint %}
-
 {% embed url="https://youtu.be/aBSQr58lADA" %}
 
 ## Create a virtual machine
