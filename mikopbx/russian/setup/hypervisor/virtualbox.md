@@ -4,12 +4,6 @@ description: Установка MikoPBX с помощью VirtualBox
 
 # VirtualBOX
 
-{% hint style="warning" %}
-Используйте для установки на VirtualBOX версии АТС MikoPBX ниже 2024.1.114
-
-Версия 2024.1.114 временно не поддерживает установку на VirtualBOX
-{% endhint %}
-
 {% embed url="https://vkvideo.ru/video-100268702_456239032" %}
 
 ## Создание виртуальной машины <a href="#sozdanie_virtualnoj_mashiny" id="sozdanie_virtualnoj_mashiny"></a>
