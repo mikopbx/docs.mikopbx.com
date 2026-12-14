@@ -40,6 +40,10 @@
 ## Marketplace
 
 * [Licensing](marketplace/licensing.md)
+* [Publishing a module](marketplace/publishing/README.md)
+  * [First publication of a module](marketplace/publishing/first-publication.md)
+  * [Releasing new versions](marketplace/publishing/releasing-updates.md)
+  * [Release workflow reference](marketplace/publishing/publish-workflow.md)
 
 ## Cookbook
 
