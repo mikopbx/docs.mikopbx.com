@@ -29,3 +29,8 @@ redirects:
   other/release-changes/mikopbx-2026.6.34: other/changelog/mikopbx-2026.6.34.md
   other/release-changes/mikopbx-2026.6.99: other/changelog/mikopbx-2026.6.99.md
   other/release-changes/mikopbx-2026.8.2: other/changelog/mikopbx-2026.8.2.md
+  # TEMP anchor redirect tests (to be removed)
+  other/changelog/zz-test-a: "other/changelog/README.md#mikopbx-2026.8.2"
+  other/changelog/zz-test-b: other/changelog#mikopbx-2026.8.2
+  other/changelog/zz-test-c: other/changelog/#mikopbx-2026.8.2
+  other/changelog/zz-test-d: other/changelog/README.md
