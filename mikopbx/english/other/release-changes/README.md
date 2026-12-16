@@ -27,7 +27,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.8.2
 
-**Release date:** November 15, 2026 · [Full release notes](../changelog/mikopbx-2026.8.2.md)
+**Release date:** November 15, 2026 · [Full release notes](mikopbx-2026.8.2.md)
 
 **Release highlights:**
 
@@ -42,7 +42,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.6.99
 
-**Release date:** November 10, 2026 · [Full release notes](../changelog/mikopbx-2026.6.99.md)
+**Release date:** November 10, 2026 · [Full release notes](mikopbx-2026.6.99.md)
 
 **Release highlights:**
 
@@ -57,7 +57,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.6.34
 
-**Release date:** October 23, 2026 · [Full release notes](../changelog/mikopbx-2026.6.34.md)
+**Release date:** October 23, 2026 · [Full release notes](mikopbx-2026.6.34.md)
 
 **Release highlights:**
 
@@ -72,7 +72,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.5.6
 
-**Release date:** October 6, 2026 · [Full release notes](../changelog/mikopbx-2026.5.6.md)
+**Release date:** October 6, 2026 · [Full release notes](mikopbx-2026.5.6.md)
 
 **Release highlights:**
 
@@ -87,7 +87,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.3.40
 
-**Release date:** August 3, 2026 · [Full release notes](../changelog/mikopbx-2026.3.40.md)
+**Release date:** August 3, 2026 · [Full release notes](mikopbx-2026.3.40.md)
 
 **Release highlights:**
 
@@ -102,7 +102,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.2.118
 
-**Release date:** May 30, 2026 · [Full release notes](../changelog/mikopbx-2026.2.118.md)
+**Release date:** May 30, 2026 · [Full release notes](mikopbx-2026.2.118.md)
 
 **Release highlights:**
 
@@ -117,7 +117,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2026.1.223
 
-**Release date:** April 7, 2026 · [Full release notes](../changelog/mikopbx-2026.1.223.md)
+**Release date:** April 7, 2026 · [Full release notes](mikopbx-2026.1.223.md)
 
 **Release highlights:**
 
@@ -132,7 +132,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2024.1 (2024.1.114)
 
-**Release date:** May 16, 2024 · [Full release notes](../changelog/mikopbx-2024.1.md)
+**Release date:** May 16, 2024 · [Full release notes](mikopbx-2024.1.md)
 
 **Release highlights:**
 
@@ -146,7 +146,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2023.2 (2023.2.206)
 
-**Release date:** August 1, 2023 · [Full release notes](../changelog/mikopbx-2023.2.md)
+**Release date:** August 1, 2023 · [Full release notes](mikopbx-2023.2.md)
 
 **Release highlights:**
 
@@ -160,7 +160,7 @@ Back up the PBX before any update. Version-specific update notes are listed unde
 
 ## MikoPBX 2023.1.223
 
-**Release date:** March 30, 2023 · [Full release notes](../changelog/mikopbx-2023.1.223.md)
+**Release date:** March 30, 2023 · [Full release notes](mikopbx-2023.1.223.md)
 
 **Release highlights:**
 
