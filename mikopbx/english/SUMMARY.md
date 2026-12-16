@@ -241,6 +241,7 @@
 
 ## other
 
+* [MikoPBX Release Changes](other/release-changes/README.md)
 * [Changelog](other/changelog/README.md)
   * [MikoPBX 2024.1](other/changelog/mikopbx-2024.1.md)
   * [MikoPBX 2023.2](other/changelog/mikopbx-2023.2.md)
