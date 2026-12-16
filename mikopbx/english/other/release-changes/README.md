@@ -10,6 +10,21 @@ This page lists the key changes in each MikoPBX release, newest first. Major rel
 Back up the PBX before any update. Version-specific update notes are listed under "Update notes".
 {% endhint %}
 
+## MikoPBX 2026.11.1
+
+**Release date:** December 16, 2026
+
+**Release highlights:**
+
+* Fixed one-way audio on outgoing calls with SRTP encryption (Bria Mobile and other SIP clients).
+* When an operator connects a customer to a colleague and hangs up, call history shows both participants; if recording is enabled, the conversation after the transfer is recorded too.
+* Fail2Ban restores thousands of blocked addresses faster after a restart and uses less CPU.
+* In call history, "Today" follows the PBX clock, the date range and filters are kept, missed calls show the employee's name, and numbers with letters appear in full.
+* The PBX rejects incoming route numbers and employee mobile numbers that could alter call routing; security updates for the Linux kernel, web server, SSH and encryption libraries are included.
+* Fixed module startup after an update, DHCP DNS and SSH keys on first boot in LXC and Docker, OVA import in VMware, and USB boot with a damaged system partition.
+
+**Update notes:** if you set up your schedule from a different time zone, check the dates under "Off-work times": a rule for a specific date no longer repeats every year. The firewall now drops requests from blocked addresses without replying - if your connection times out, check whether your IP address is blocked.
+
 ## MikoPBX 2026.8.2
 
 **Release date:** November 15, 2026 · [Full release notes](../changelog/mikopbx-2026.8.2.md)
