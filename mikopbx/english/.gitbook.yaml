@@ -8,9 +8,9 @@ structure:
 
 redirects:
   # Release links like /other/changelog/mikopbx-<version> for versions without a detailed page
-  # lead to the version section on the long changelog page.
-  # Add a line here for every new version that has no separate page.
-  other/changelog/mikopbx-2026.11.1: other/changelog/README.md#mikopbx-2026.11.1
+  # open the long changelog page (newest version first). GitBook ignores #anchors in
+  # .gitbook.yaml redirect targets. Add a line for every new version without a separate page.
+  other/changelog/mikopbx-2026.11.1: other/changelog/README.md
   # Released versions that are not described in the docs: open the long page.
   other/changelog/mikopbx-2026.9.5: other/changelog/README.md
   other/changelog/mikopbx-2026.7.1: other/changelog/README.md
