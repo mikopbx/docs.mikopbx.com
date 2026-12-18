@@ -380,7 +380,9 @@ networks:
 The decision is made when the container starts. After changing the variable, recreate the container with `docker compose up -d`; a plain `docker restart` is not enough. As a result, on the [Firewall](../../manual/connectivity/firewall.md) page the rules for SSH, ICMP and ARI become manageable.
 
 {% hint style="warning" %}
-**Warning:** The mode works only where the container sees the real client IP: a regular Linux bridge without userland-proxy, macvlan/ipvlan. Do not enable it on Docker Desktop (macOS/Windows) or behind NAT or proxies that hide the IP. There all clients arrive from the Docker gateway address, fail2ban may ban the gateway, and everyone loses access. Before enabling, run the IP visibility check on the Firewall page. If it reports "Real client IP is hidden", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
+**Warning:** Enable this mode only if MikoPBX sees the real IP addresses of clients. This is usually the case when the container is connected via macvlan/ipvlan or a regular Linux bridge without userland-proxy.\
+If client addresses are replaced (Docker Desktop on macOS/Windows, NAT or a proxy in front of the container), MikoPBX sees every connection as coming from a single address, the Docker gateway. After a few failed login attempts fail2ban blocks that address, and all users lose access to the PBX at once.\
+To find out whether client addresses are visible, open the **Firewall** page and run the IP visibility check. If you see the message "**Real client IP is hidden**", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
 {% endhint %}
 
 ### Environment variables for configuring MikoPBX

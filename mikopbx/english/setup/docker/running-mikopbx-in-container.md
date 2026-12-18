@@ -123,7 +123,7 @@ Do not forget to configure the external firewall correctly for your PBX. You can
 
 ### Firewall inside the container <a href="#container-firewall" id="container-firewall"></a>
 
-By default the MikoPBX firewall does not apply iptables rules in Docker; the host is responsible for protection. Existing installations are not affected.
+By default the MikoPBX firewall does not apply iptables rules in Docker; the host is responsible for protection.
 
 For MikoPBX to manage iptables itself, all three conditions are required:
 
@@ -160,7 +160,9 @@ Choose the `--ip` address outside your router's DHCP range. In macvlan mode the 
 {% endhint %}
 
 {% hint style="warning" %}
-**Warning:** The mode works only where the container sees the real client IP: a regular Linux bridge without userland-proxy, macvlan/ipvlan. Do not enable it on Docker Desktop (macOS/Windows) or behind NAT or proxies that hide the IP. There all clients arrive from the Docker gateway address, fail2ban may ban the gateway, and everyone loses access. Before enabling, run the IP visibility check on the Firewall page. If it reports "Real client IP is hidden", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
+**Warning:** Enable this mode only if MikoPBX sees the real IP addresses of clients. This is usually the case when the container is connected via macvlan/ipvlan or a regular Linux bridge without userland-proxy.\
+If client addresses are replaced (Docker Desktop on macOS/Windows, NAT or a proxy in front of the container), MikoPBX sees every connection as coming from a single address, the Docker gateway. After a few failed login attempts fail2ban blocks that address, and all users lose access to the PBX at once.\
+To find out whether client addresses are visible, open the **Firewall** page and run the IP visibility check. If you see the message "**Real client IP is hidden**", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
 {% endhint %}
 
 #### Troubleshooting
