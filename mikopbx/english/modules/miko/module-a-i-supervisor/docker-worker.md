@@ -219,10 +219,10 @@ Checking the PBX…
 Checking the local AI runtime…
   Reachable: Local runtime is reachable, but model "qwen3.5:4b" is not installed yet.
 
-Saved. Worker UID ai-docker-51f331225c254d6f. Start the worker with `docker compose up -d`.
+Saved. Worker UID ai-docker-51f331225c254d6f.
 ```
 
-On the first installation Ollama has no models yet, so the last check reports `model "qwen3.5:4b" is not installed yet`. That is fine: the model is downloaded after the start. Skip the `docker compose` hint in the last line and go on to step 7.
+On the first installation Ollama has no models yet, so the last check reports `model "qwen3.5:4b" is not installed yet`. That is fine: the model is downloaded after the start.
 
 The key and the PBX address are kept in the volume, so the start command does not need them. To change the address, key, name or model, run the wizard again and re-create the worker container (see **Updating the worker**). The worker UID is kept in the volume and does not change.
 
@@ -520,7 +520,7 @@ Then delete this worker's access key in MikoPBX in the **Workers** section. If y
 
 The language models, the SenseVoice model, the settings and the worker UID live in the `ai-supervisor-ollama`, `ai-supervisor-models` and `ai-supervisor-data` volumes, not in the containers. So to update, you only replace a container with a new one from a fresh image: the volumes stay in place, and the models are not downloaded again.
 
-#### Updating the worker
+#### New worker version
 
 1. Pull the new image version:
 
@@ -605,26 +605,3 @@ To pin a specific worker version, use a tag such as `excla1m/mikopbx-ai-supervis
 {% hint style="info" %}
 The `cpu` suffix refers to the worker itself: it does not need a GPU. The GPU is used by the Ollama container, so the same image also works on servers with NVIDIA.
 {% endhint %}
-
-<details>
-
-<summary>If the worker was installed with docker compose</summary>
-
-With the previous instructions, the models and settings are kept in the `ai-supervisor-worker_data`, `ai-supervisor-worker_models` and `ai-supervisor-worker_ollama` volumes. To switch to plain Docker and keep them:
-
-1. In the directory with `compose.yaml`, stop the containers without removing the volumes:
-
-   ```bash
-   cd /opt/mikopbx-ai-supervisor-worker
-   docker compose down
-   ```
-
-2. Follow steps 5 and 7 of this guide (the network, Ollama and the worker), replacing the volume names:
-
-   * `ai-supervisor-ollama` → `ai-supervisor-worker_ollama`
-   * `ai-supervisor-data` → `ai-supervisor-worker_data`
-   * `ai-supervisor-models` → `ai-supervisor-worker_models`
-
-You do not need to run the setup wizard: the settings are already in the volume. From then on, use these volume names in every command on this page. If the settings were in a `.env` file, pass it with `--env-file /opt/mikopbx-ai-supervisor-worker/.env`.
-
-</details>

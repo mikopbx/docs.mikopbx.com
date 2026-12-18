@@ -127,15 +127,7 @@ Connecting to https://pbx.example.com as docker-stt-e2df5337 ...
 
 Saved /data/config.json.
 TLS verification: disabled (any PBX certificate is accepted)
-
-Next:
-  docker compose up -d
-  docker compose exec worker local-stt-worker status
 ```
-
-{% hint style="info" %}
-В конце мастер предлагает команды `docker compose`. Они нужны только для установки через Compose, при запуске через обычный Docker просто переходите к шагу 5.
-{% endhint %}
 
 Ключ и адрес станции хранятся в томе, поэтому в команде запуска их указывать не нужно. Чтобы изменить адрес, ключ или имя, запустите мастер еще раз и пересоздайте контейнер (см. раздел **Обновление обработчика**). UID обработчика сохраняется в томе и не меняется.
 
@@ -440,30 +432,3 @@ docker image rm excla1m/mikopbx-stt-worker:latest
 {% endhint %}
 
 Чтобы закрепить конкретную версию, вместо `latest` укажите тег вида `excla1m/mikopbx-stt-worker:<версия>-cpu`. Список версий есть на вкладке **Tags** в [Docker Hub](https://hub.docker.com/r/excla1m/mikopbx-stt-worker/tags).
-
-<details>
-
-<summary>Если обработчик был установлен через docker compose</summary>
-
-При установке по прежней инструкции модели и настройки хранятся в томах `local-stt-worker_models` и `local-stt-worker_data`. Чтобы перейти на запуск через обычный Docker и сохранить их:
-
-1. В каталоге с `compose.yaml` остановите обработчик без удаления томов:
-
-   ```bash
-   cd /opt/mikopbx-stt-worker
-   docker compose down
-   ```
-
-2. Запустите контейнер со старыми томами:
-
-   ```bash
-   docker run -d --name mikopbx-stt-worker \
-     --restart unless-stopped \
-     -v local-stt-worker_data:/data \
-     -v local-stt-worker_models:/models \
-     excla1m/mikopbx-stt-worker:latest
-   ```
-
-Дальше используйте эти имена томов во всех командах на этой странице. Если настройки задавались в файле `.env`, передайте его флагом `--env-file /opt/mikopbx-stt-worker/.env`.
-
-</details>

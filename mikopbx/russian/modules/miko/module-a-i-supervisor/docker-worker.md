@@ -219,10 +219,10 @@ Checking the PBX…
 Checking the local AI runtime…
   Reachable: Local runtime is reachable, but model "qwen3.5:4b" is not installed yet.
 
-Saved. Worker UID ai-docker-51f331225c254d6f. Start the worker with `docker compose up -d`.
+Saved. Worker UID ai-docker-51f331225c254d6f.
 ```
 
-При первой установке модели в Ollama еще нет, поэтому последняя проверка сообщает `model "qwen3.5:4b" is not installed yet` - это нормально: модель скачается после запуска. Подсказку про `docker compose` в последней строке пропустите и переходите к шагу 7.
+При первой установке модели в Ollama еще нет, поэтому последняя проверка сообщает `model "qwen3.5:4b" is not installed yet` - это нормально: модель скачается после запуска.
 
 Ключ и адрес станции хранятся в томе, поэтому в команде запуска их указывать не нужно. Чтобы изменить адрес, ключ, имя или модель, запустите мастер еще раз и пересоздайте контейнер обработчика (см. раздел **Обновление обработчика**). UID обработчика сохраняется в томе и не меняется.
 
@@ -520,7 +520,7 @@ docker image rm excla1m/mikopbx-ai-supervisor-worker:latest ollama/ollama:0.34.2
 
 Языковые модели, модель SenseVoice, настройки и UID обработчика хранятся не в контейнерах, а в томах `ai-supervisor-ollama`, `ai-supervisor-models` и `ai-supervisor-data`. Поэтому для обновления достаточно заменить контейнер на новый из свежего образа: тома остаются на месте, и модели не скачиваются заново.
 
-#### Обновление обработчика
+#### Новая версия обработчика
 
 1. Скачайте новую версию образа:
 
@@ -605,26 +605,3 @@ docker run -d --name ai-supervisor-ollama \
 {% hint style="info" %}
 Суффикс `cpu` относится к самому обработчику: ему видеокарта не нужна. Видеокарту использует контейнер Ollama, поэтому тот же образ работает и на серверах с NVIDIA.
 {% endhint %}
-
-<details>
-
-<summary>Если обработчик был установлен через docker compose</summary>
-
-При установке по прежней инструкции модели и настройки хранятся в томах `ai-supervisor-worker_data`, `ai-supervisor-worker_models` и `ai-supervisor-worker_ollama`. Чтобы перейти на запуск через обычный Docker и сохранить их:
-
-1. В каталоге с `compose.yaml` остановите контейнеры без удаления томов:
-
-   ```bash
-   cd /opt/mikopbx-ai-supervisor-worker
-   docker compose down
-   ```
-
-2. Выполните шаги 5 и 7 этой инструкции (сеть, Ollama и обработчик), заменив имена томов:
-
-   * `ai-supervisor-ollama` → `ai-supervisor-worker_ollama`
-   * `ai-supervisor-data` → `ai-supervisor-worker_data`
-   * `ai-supervisor-models` → `ai-supervisor-worker_models`
-
-Мастер настройки запускать не нужно: настройки уже есть в томе. Дальше используйте эти имена томов во всех командах на этой странице. Если настройки задавались в файле `.env`, передайте его флагом `--env-file /opt/mikopbx-ai-supervisor-worker/.env`.
-
-</details>
