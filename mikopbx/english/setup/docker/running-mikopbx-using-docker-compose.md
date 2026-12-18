@@ -344,6 +344,45 @@ This setting can also be made by setting the corresponding value of the environm
 
 With that, the setup is complete, and you can configure accounts and make calls.
 
+### Firewall inside the container <a href="#container-firewall" id="container-firewall"></a>
+
+By default the MikoPBX firewall does not apply iptables rules in Docker; the host is responsible for protection. For MikoPBX to manage iptables itself, you need the variable `MIKOPBX_CONTAINER_FIREWALL=1`, the `NET_ADMIN` capability and the container's own network (a Linux bridge or macvlan/ipvlan). With `network_mode: "host"` the mode is not enabled: otherwise MikoPBX would flush the host's own firewall. Conditions and troubleshooting are described in [Firewall inside the container](running-mikopbx-in-container.md#container-firewall).
+
+Example `docker-compose.yml` with macvlan (create the `pbx-macvlan` network beforehand with `docker network create -d macvlan ...`, see the link above):
+
+{% code title="docker-compose.yml" overflow="wrap" %}
+```yaml
+services:
+  mikopbx:
+    container_name: "mikopbx"
+    image: "ghcr.io/mikopbx/mikopbx:latest"
+    entrypoint: "/sbin/docker-entrypoint"
+    hostname:  "mikopbx-in-a-docker"
+    cap_add:
+      - NET_ADMIN
+    networks:
+      pbx-macvlan:
+        ipv4_address: 192.168.1.50
+    volumes:
+      - /var/spool/mikopbx/cf:/cf
+      - /var/spool/mikopbx/storage:/storage
+    tty: true
+    environment:
+      - ID_WWW_USER=${ID_WWW_USER}
+      - ID_WWW_GROUP=${ID_WWW_GROUP}
+      - MIKOPBX_CONTAINER_FIREWALL=1
+networks:
+  pbx-macvlan:
+    external: true
+```
+{% endcode %}
+
+The decision is made when the container starts. After changing the variable, recreate the container with `docker compose up -d`; a plain `docker restart` is not enough. As a result, on the [Firewall](../../manual/connectivity/firewall.md) page the rules for SSH, ICMP and ARI become manageable.
+
+{% hint style="warning" %}
+**Warning.** The mode works only where the container sees the real client IP: a regular Linux bridge without userland-proxy, macvlan/ipvlan. Do not enable it on Docker Desktop (macOS/Windows) or behind NAT or proxies that hide the IP. There all clients arrive from the Docker gateway address, fail2ban may ban the gateway, and everyone loses access. Before enabling, run the IP visibility check on the Firewall page. If it reports "Real client IP is hidden", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
+{% endhint %}
+
 ### Environment variables for configuring MikoPBX
 
 Below are some of the environment variables that will allow you to adjust the MikoPBX ports and settings used.
@@ -368,9 +407,10 @@ Below are some of the environment variables that will allow you to adjust the Mi
   `$(id -g www-user)`, where **www-user** is **NOT a root** group)
 * **WEB\_ADMIN\_LOGIN** - login for Web interface access
 * **WEB\_ADMIN\_PASSWORD** - password for Web interface access
+* **MIKOPBX\_CONTAINER\_FIREWALL** - `1` enables the MikoPBX firewall inside the container (requires `NET_ADMIN` and the container's own network, not `host`), see [Firewall inside the container](running-mikopbx-in-container.md#container-firewall)
 
 A full list of all possible setting parameters is available in the source code [here](https://github.com/mikopbx/Core/blob/develop/src/Common/Models/PbxSettingsConstants.php).
 
 {% hint style="warning" %}
-In the default bridge mode the built-in MikoPBX firewall does not protect the web interface — the container cannot manage host iptables. See [External firewall for Docker](../../security/external-firewall-enforcement.md).
+In the default bridge mode the built-in MikoPBX firewall does not protect the web interface — the container cannot manage host iptables. See [External firewall for Docker](../../security/external-firewall-enforcement.md) or enable the [firewall inside the container](#container-firewall).
 {% endhint %}

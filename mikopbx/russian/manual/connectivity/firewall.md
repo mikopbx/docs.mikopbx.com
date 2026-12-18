@@ -48,3 +48,4 @@ description: Описание и настройка Firewall правил в Mik
 
 * `network_mode: host` для контейнера (если хост выделен под АТС);
 * Внешний bouncer (CrowdSec-совместимый) поверх API MikoPBX — подробнее в разделе [Внешний файрвол для Docker](../../security/external-firewall-enforcement.md).
+* Файрвол внутри контейнера: с переменной `MIKOPBX_CONTAINER_FIREWALL=1`, capability `NET_ADMIN` и собственной сетью контейнера (bridge или macvlan/ipvlan, не `host`) MikoPBX сам применяет правила iptables, а правила для SSH, ICMP и ARI на этой странице становятся управляемыми. Включайте режим только там, где контейнер видит реальный IP клиента. Подробнее — в разделе [Файрвол внутри контейнера](../../setup/docker/running-mikopbx-in-container.md#container-firewall).
