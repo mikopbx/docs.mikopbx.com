@@ -125,15 +125,7 @@ Connecting to https://pbx.example.com as docker-stt-e2df5337 ...
 
 Saved /data/config.json.
 TLS verification: disabled (any PBX certificate is accepted)
-
-Next:
-  docker compose up -d
-  docker compose exec worker local-stt-worker status
 ```
-
-{% hint style="info" %}
-At the end the wizard suggests `docker compose` commands. They are only for a Compose installation; with plain Docker just go on to step 5.
-{% endhint %}
 
 The key and the PBX address are kept in the volume, so the start command does not need them. To change the address, key or name, run the wizard again and re-create the container (see **Updating the worker**). The worker UID is kept in the volume and does not change.
 
@@ -438,30 +430,3 @@ Do not remove the volumes when updating and do not run `docker volume prune` on 
 {% endhint %}
 
 To pin a specific version, use a tag such as `excla1m/mikopbx-stt-worker:<version>-cpu` instead of `latest`. The list of versions is on the **Tags** tab on [Docker Hub](https://hub.docker.com/r/excla1m/mikopbx-stt-worker/tags).
-
-<details>
-
-<summary>If the worker was installed with docker compose</summary>
-
-With the previous instructions, the models and settings are kept in the `local-stt-worker_models` and `local-stt-worker_data` volumes. To switch to plain Docker and keep them:
-
-1. In the directory with `compose.yaml`, stop the worker without removing the volumes:
-
-   ```bash
-   cd /opt/mikopbx-stt-worker
-   docker compose down
-   ```
-
-2. Start the container with the old volumes:
-
-   ```bash
-   docker run -d --name mikopbx-stt-worker \
-     --restart unless-stopped \
-     -v local-stt-worker_data:/data \
-     -v local-stt-worker_models:/models \
-     excla1m/mikopbx-stt-worker:latest
-   ```
-
-From then on, use these volume names in every command on this page. If the settings were in a `.env` file, pass it with `--env-file /opt/mikopbx-stt-worker/.env`.
-
-</details>
