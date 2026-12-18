@@ -350,6 +350,45 @@ sudo ./start-multiple-mikopbx.sh docker-compose.yaml
 Не забудьте правильно настроить внешний firewall для Вашей АТС. Инструкцию по настройке Вы можете найти [по ссылке](../../security/external-firewall-enforcement.md).
 {% endhint %}
 
+### Файрвол внутри контейнера <a href="#container-firewall" id="container-firewall"></a>
+
+По умолчанию в Docker файрвол MikoPBX не применяет правила iptables, защитой занимается хост. Чтобы MikoPBX сам управлял iptables, нужны переменная `MIKOPBX_CONTAINER_FIREWALL=1`, capability `NET_ADMIN` и собственная сеть контейнера (Linux bridge или macvlan/ipvlan). С `network_mode: "host"` режим не включится: иначе MikoPBX очистил бы файрвол самого хоста. Подробнее об условиях и диагностике — в разделе [Файрвол внутри контейнера](running-mikopbx-in-container.md#container-firewall).
+
+Пример `docker-compose.yml` с macvlan (сеть `pbx-macvlan` создаётся заранее командой `docker network create -d macvlan ...`, см. ссылку выше):
+
+{% code title="docker-compose.yml" overflow="wrap" %}
+```yaml
+services:
+  mikopbx:
+    container_name: "mikopbx"
+    image: "ghcr.io/mikopbx/mikopbx:latest"
+    entrypoint: "/sbin/docker-entrypoint"
+    hostname:  "mikopbx-in-a-docker"
+    cap_add:
+      - NET_ADMIN
+    networks:
+      pbx-macvlan:
+        ipv4_address: 192.168.1.50
+    volumes:
+      - /var/spool/mikopbx/cf:/cf
+      - /var/spool/mikopbx/storage:/storage
+    tty: true
+    environment:
+      - ID_WWW_USER=${ID_WWW_USER}
+      - ID_WWW_GROUP=${ID_WWW_GROUP}
+      - MIKOPBX_CONTAINER_FIREWALL=1
+networks:
+  pbx-macvlan:
+    external: true
+```
+{% endcode %}
+
+Решение принимается при запуске контейнера. После изменения переменной пересоздайте контейнер командой `docker compose up -d`, простого `docker restart` недостаточно. В результате на странице «[Сетевой экран](../../manual/connectivity/firewall.md)» правила для SSH, ICMP и ARI становятся управляемыми.
+
+{% hint style="warning" %}
+**Внимание.** Режим работает только там, где контейнер видит реальный IP клиента: обычный Linux bridge без userland-proxy, macvlan/ipvlan. Не включайте его на Docker Desktop (macOS/Windows) и за NAT или прокси, которые скрывают IP. Там все клиенты приходят с адреса шлюза Docker, fail2ban может забанить шлюз, и доступ потеряют все. Перед включением запустите проверку видимости IP на странице «Сетевой экран». Если она сообщает «Реальный IP клиента скрыт», режим не включайте, а защиту настраивайте на хосте или через [внешний bouncer](../../security/external-firewall-enforcement.md).
+{% endhint %}
+
 ### Переменные окружения для конфигурирования MikoPBX
 
 Ниже перечислены некоторые переменные окружения, которые позволят скорректировать используемые MikoPBX порты и настройки.
@@ -372,9 +411,10 @@ sudo ./start-multiple-mikopbx.sh docker-compose.yaml
 * **ID\_WWW\_GROUP** - идентификатор группы www-user (можно задать выражением `$(id -g www-user)`, где **www-user** имя **НЕ root** группы)
 * **WEB\_ADMIN\_LOGIN** - логин для доступа в Web интерфейс
 * **WEB\_ADMIN\_PASSWORD** - пароль для доступа в Web интерфейс
+* **MIKOPBX\_CONTAINER\_FIREWALL** - `1` включает файрвол MikoPBX внутри контейнера (нужны `NET_ADMIN` и собственная сеть контейнера, не `host`), см. [Файрвол внутри контейнера](running-mikopbx-in-container.md#container-firewall)
 
 Полный список всех возможных параметров настроек доступен в исходном коде [по ссылке](https://github.com/mikopbx/Core/blob/develop/src/Common/Models/PbxSettingsConstants.php).
 
 {% hint style="warning" %}
-В bridge-режиме (по умолчанию) внутренний файрвол MikoPBX не защищает веб-интерфейс — контейнер не управляет iptables хоста. См. [Внешний файрвол для Docker](../../security/external-firewall-enforcement.md).
+В bridge-режиме (по умолчанию) внутренний файрвол MikoPBX не защищает веб-интерфейс — контейнер не управляет iptables хоста. См. [Внешний файрвол для Docker](../../security/external-firewall-enforcement.md) или включите [файрвол внутри контейнера](#container-firewall).
 {% endhint %}

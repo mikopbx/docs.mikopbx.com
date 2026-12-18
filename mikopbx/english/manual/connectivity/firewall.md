@@ -47,3 +47,4 @@ To protect the web interface in Docker, choose one of:
 
 * `network_mode: host` for the container (when the host is dedicated to the PBX);
 * An external CrowdSec-compatible bouncer in front of the MikoPBX API — see [External firewall for Docker](../../security/external-firewall-enforcement.md).
+* The firewall inside the container: with the variable `MIKOPBX_CONTAINER_FIREWALL=1`, the `NET_ADMIN` capability and the container's own network (bridge or macvlan/ipvlan, not `host`) MikoPBX applies iptables rules itself, and the SSH, ICMP and ARI rules on this page become manageable. Enable the mode only where the container sees the real client IP. See [Firewall inside the container](../../setup/docker/running-mikopbx-in-container.md#container-firewall).

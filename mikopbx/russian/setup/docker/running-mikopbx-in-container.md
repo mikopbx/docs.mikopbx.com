@@ -124,6 +124,53 @@ sudo docker run --net=host --name mikopbx --hostname mikopbx \
 Не забудьте правильно настроить внешний firewall для Вашей АТС. Инструкцию по настройке Вы можете найти [по ссылке](../../security/external-firewall-enforcement.md).
 {% endhint %}
 
+### Файрвол внутри контейнера <a href="#container-firewall" id="container-firewall"></a>
+
+По умолчанию в Docker файрвол MikoPBX не применяет правила iptables, защитой занимается хост. Существующие установки это не затрагивает.
+
+Чтобы MikoPBX сам управлял iptables, нужны все три условия:
+
+* переменная окружения `MIKOPBX_CONTAINER_FIREWALL=1`;
+* capability `NET_ADMIN` (`--cap-add=NET_ADMIN` или `cap_add: [NET_ADMIN]`);
+* собственная сеть контейнера: Linux bridge или macvlan/ipvlan. С `--network=host` режим не включится: иначе MikoPBX очистил бы файрвол самого хоста.
+
+Решение принимается при запуске контейнера. Docker задаёт переменную при создании контейнера, поэтому после её изменения контейнер нужно пересоздать (`docker compose up -d` или новый `docker run`). Простого `docker restart` недостаточно.
+
+Результат: на странице «[Сетевой экран](../../manual/connectivity/firewall.md)» правила для SSH, ICMP и ARI становятся управляемыми, пометки об ограничениях Docker пропадают.
+
+Основной пример выше использует `--net=host`, с ним режим не включится. Ниже пример с macvlan: контейнер получает собственный адрес в локальной сети.
+
+```bash
+# Сеть macvlan создаётся один раз. Укажите свою подсеть, шлюз и сетевой интерфейс хоста.
+sudo docker network create -d macvlan \
+           --subnet=192.168.1.0/24 --gateway=192.168.1.1 \
+           -o parent=eth0 pbx-macvlan
+
+# Запуск контейнера с файрволом внутри
+sudo docker run --network=pbx-macvlan --ip=192.168.1.50 \
+           --name mikopbx --hostname mikopbx \
+           --cap-add=NET_ADMIN \
+           -e MIKOPBX_CONTAINER_FIREWALL=1 \
+           -v /var/spool/mikopbx/cf:/cf \
+           -v /var/spool/mikopbx/storage:/storage \
+           -e ID_WWW_USER="$(id -u www-user)" \
+           -e ID_WWW_GROUP="$(id -g www-user)" \
+           -it -d --restart always ghcr.io/mikopbx/mikopbx:latest
+```
+
+{% hint style="info" %}
+Адрес `--ip` выберите вне диапазона DHCP вашего маршрутизатора. В режиме macvlan сам хост по умолчанию не может обратиться к контейнеру по этому адресу, веб-интерфейс открывайте с другого компьютера в сети.
+{% endhint %}
+
+{% hint style="warning" %}
+**Внимание.** Режим работает только там, где контейнер видит реальный IP клиента: обычный Linux bridge без userland-proxy, macvlan/ipvlan. Не включайте его на Docker Desktop (macOS/Windows) и за NAT или прокси, которые скрывают IP. Там все клиенты приходят с адреса шлюза Docker, fail2ban может забанить шлюз, и доступ потеряют все. Перед включением запустите проверку видимости IP на странице «Сетевой экран». Если она сообщает «Реальный IP клиента скрыт», режим не включайте, а защиту настраивайте на хосте или через [внешний bouncer](../../security/external-firewall-enforcement.md).
+{% endhint %}
+
+#### Диагностика
+
+* Если условия не выполнены, в системном журнале (`system/messages`) появится строка `Container firewall refused: needs own network (not host) and NET_ADMIN`. При успехе — `Container firewall enabled`.
+* Как вернуть прежнее поведение: убрать переменную и пересоздать контейнер.
+
 ### Переменные окружения для конфигурирования MikoPBX
 
 Ниже перечислены некоторые переменные окружения, которые позволят скорректировать используемые MikoPBX порты и настройки.
@@ -146,5 +193,6 @@ sudo docker run --net=host --name mikopbx --hostname mikopbx \
 * **ID\_WWW\_GROUP** - идентификатор группы www-user (можно задать выражением `$(id -g www-user)`, где **www-user** имя **НЕ root** группы)
 * **WEB\_ADMIN\_LOGIN** - логин для доступа в Web интерфейс
 * **WEB\_ADMIN\_PASSWORD** - пароль для доступа в Web интерфейс
+* **MIKOPBX\_CONTAINER\_FIREWALL** - `1` включает файрвол MikoPBX внутри контейнера (нужны `NET_ADMIN` и собственная сеть контейнера, не `host`), см. [Файрвол внутри контейнера](running-mikopbx-in-container.md#container-firewall)
 
 Полный список всех возможных параметров настроек доступен в исходном коде [по ссылке](https://github.com/mikopbx/Core/blob/develop/src/Common/Models/PbxSettingsConstants.php).

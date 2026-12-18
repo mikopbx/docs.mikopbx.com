@@ -121,6 +121,53 @@ sudo docker run --net=host --name mikopbx --hostname mikopbx \
 
 Do not forget to configure the external firewall correctly for your PBX. You can find the setup instructions [here](../../security/external-firewall-enforcement.md).
 
+### Firewall inside the container <a href="#container-firewall" id="container-firewall"></a>
+
+By default the MikoPBX firewall does not apply iptables rules in Docker; the host is responsible for protection. Existing installations are not affected.
+
+For MikoPBX to manage iptables itself, all three conditions are required:
+
+* the environment variable `MIKOPBX_CONTAINER_FIREWALL=1`;
+* the `NET_ADMIN` capability (`--cap-add=NET_ADMIN` or `cap_add: [NET_ADMIN]`);
+* the container's own network: a Linux bridge or macvlan/ipvlan. With `--network=host` the mode is not enabled: otherwise MikoPBX would flush the host's own firewall.
+
+The decision is made when the container starts. Docker sets environment variables when the container is created, so after changing the variable you must recreate the container (`docker compose up -d` or a new `docker run`). A plain `docker restart` is not enough.
+
+Result: on the [Firewall](../../manual/connectivity/firewall.md) page the rules for SSH, ICMP and ARI become manageable, and the Docker limitation hints disappear.
+
+The main example above uses `--net=host`, which does not enable the mode. Below is an example with macvlan, where the container gets its own address on the local network.
+
+```bash
+# Create the macvlan network once. Use your own subnet, gateway and host network interface.
+sudo docker network create -d macvlan \
+           --subnet=192.168.1.0/24 --gateway=192.168.1.1 \
+           -o parent=eth0 pbx-macvlan
+
+# Run the container with the firewall inside
+sudo docker run --network=pbx-macvlan --ip=192.168.1.50 \
+           --name mikopbx --hostname mikopbx \
+           --cap-add=NET_ADMIN \
+           -e MIKOPBX_CONTAINER_FIREWALL=1 \
+           -v /var/spool/mikopbx/cf:/cf \
+           -v /var/spool/mikopbx/storage:/storage \
+           -e ID_WWW_USER="$(id -u www-user)" \
+           -e ID_WWW_GROUP="$(id -g www-user)" \
+           -it -d --restart always ghcr.io/mikopbx/mikopbx:latest
+```
+
+{% hint style="info" %}
+Choose the `--ip` address outside your router's DHCP range. In macvlan mode the host itself cannot reach the container at this address by default, so open the web interface from another computer on the network.
+{% endhint %}
+
+{% hint style="warning" %}
+**Warning.** The mode works only where the container sees the real client IP: a regular Linux bridge without userland-proxy, macvlan/ipvlan. Do not enable it on Docker Desktop (macOS/Windows) or behind NAT or proxies that hide the IP. There all clients arrive from the Docker gateway address, fail2ban may ban the gateway, and everyone loses access. Before enabling, run the IP visibility check on the Firewall page. If it reports "Real client IP is hidden", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
+{% endhint %}
+
+#### Troubleshooting
+
+* If the conditions are not met, the system log (`system/messages`) contains the line `Container firewall refused: needs own network (not host) and NET_ADMIN`. On success it contains `Container firewall enabled`.
+* To return to the previous behaviour, remove the variable and recreate the container.
+
 ### Environment variables for configuring MikoPBX
 
 Below are some of the environment variables that will allow you to adjust the MikoPBX ports and settings used.
@@ -145,5 +192,6 @@ Below are some of the environment variables that will allow you to adjust the Mi
   `$(id -g www-user)`, where **www-user** is **NOT a root** group)
 * **WEB\_ADMIN\_LOGIN** - login for Web interface access
 * **WEB\_ADMIN\_PASSWORD** - password for Web interface access
+* **MIKOPBX\_CONTAINER\_FIREWALL** - `1` enables the MikoPBX firewall inside the container (requires `NET_ADMIN` and the container's own network, not `host`), see [Firewall inside the container](running-mikopbx-in-container.md#container-firewall)
 
 A full list of all possible setting parameters is available in the source code [here](https://github.com/mikopbx/Core/blob/develop/src/Common/Models/PbxSettingsConstants.php).
