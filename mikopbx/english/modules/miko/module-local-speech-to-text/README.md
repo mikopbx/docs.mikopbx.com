@@ -143,7 +143,7 @@ Use this tab to download a worker, create access keys, and view connected worker
 The **Platform** switch at the top of the tab selects the kind of worker:
 
 * **macOS (Apple Silicon)** - the **Download for macOS** button downloads Local STT Worker from `releases.mikopbx.com`.
-* **Docker** - a ready-made `docker pull` and `docker run` command with the address of this PBX is shown. A newly created access key is inserted into the command right away; copy the command and run it on a server with Docker. For permanent operation with `compose.yaml`, see [Docker worker (Linux)](docker-worker.md).
+* **Docker** - a ready-made `docker pull` and `docker run` command with the address of this PBX is shown. A newly created access key is inserted into the command right away; copy the command and run it on a server with Docker. Detailed installation, checks and updating of the worker are described in [Docker worker (Linux)](docker-worker.md).
 * **Windows** - the **Download for Windows** button opens a menu with two packages: **MSI** (an installer that registers the Windows service by itself) and **ZIP** (an archive for manual installation). Each package shows its file name and size. Below are the `setup`, `install`, and `status` commands to run in an administrator command prompt. See [Windows worker](windows-worker.md).
 
 #### Worker API keys
