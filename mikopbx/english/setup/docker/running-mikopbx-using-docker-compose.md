@@ -380,7 +380,7 @@ networks:
 The decision is made when the container starts. After changing the variable, recreate the container with `docker compose up -d`; a plain `docker restart` is not enough. As a result, on the [Firewall](../../manual/connectivity/firewall.md) page the rules for SSH, ICMP and ARI become manageable.
 
 {% hint style="warning" %}
-**Warning.** The mode works only where the container sees the real client IP: a regular Linux bridge without userland-proxy, macvlan/ipvlan. Do not enable it on Docker Desktop (macOS/Windows) or behind NAT or proxies that hide the IP. There all clients arrive from the Docker gateway address, fail2ban may ban the gateway, and everyone loses access. Before enabling, run the IP visibility check on the Firewall page. If it reports "Real client IP is hidden", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
+**Warning:** The mode works only where the container sees the real client IP: a regular Linux bridge without userland-proxy, macvlan/ipvlan. Do not enable it on Docker Desktop (macOS/Windows) or behind NAT or proxies that hide the IP. There all clients arrive from the Docker gateway address, fail2ban may ban the gateway, and everyone loses access. Before enabling, run the IP visibility check on the Firewall page. If it reports "Real client IP is hidden", do not enable the mode; configure protection on the host or with an [external bouncer](../../security/external-firewall-enforcement.md) instead.
 {% endhint %}
 
 ### Environment variables for configuring MikoPBX
