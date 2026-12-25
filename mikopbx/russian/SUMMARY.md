@@ -284,6 +284,7 @@
   * [Интеграция с Megapbx от Мегафон](modules/miko/integraciya-s-megapbx-ot-megafon.md)
   * [Интеграция с Автосекретарь 2.0 от МТС](modules/miko/integraciya-s-avtosekretar-2.0-ot-mts.md)
   * [Интеграция с Облачной АТС Билайн](modules/miko/integraciya-s-oblachnoi-ats-bilain.md)
+  * [Интеграция с Облачной АТС Телфин](modules/miko/integraciya-s-oblachnoi-ats-telfin.md)
   * [VPN](modules/miko/module-vpn.md)
   * [GeoIP фильтрация](modules/miko/module-geo-ip.md)
   * [Локальная транскрибация](modules/miko/module-local-speech-to-text/README.md)
