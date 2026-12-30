@@ -10,6 +10,23 @@ This page lists the key changes in each MikoPBX release, newest first. Major rel
 Back up the PBX before any update. Version-specific update notes are listed under "Update notes".
 {% endhint %}
 
+## MikoPBX 2026.12.32
+
+**Release date:** December 30, 2026
+
+**Release highlights:**
+
+* A call no longer drops when the caller dials an extension in the voice menu while an employee picks up the same call.
+* If the caller hangs up before the call connects, call history no longer shows an empty entry or a wrong call duration.
+* SIP providers can be connected over IPv6 (UDP, TCP or TLS). If the network interface has no IPv6 address, the PBX uses IPv4.
+* An update no longer formats the Storage partition with call recordings: if the PBX cannot mount it, the update stops.
+* The PBX asks for confirmation before blocking access from your IP address; the last firewall rule cannot be deleted.
+* Group permissions apply when viewing call history, playing and deleting recordings; read-only API keys no longer reveal passwords.
+* In Docker, you can turn on the MikoPBX firewall (off by default); on Proxmox, an LXC container completes its first boot without an open console.
+* PHP is updated to 8.4.29 with security fixes; a driver for the D-Link DFE-530TX revision C1 network card is added.
+
+**Update notes:** on single-disk x86_64 systems updating from 2026.11.1, back up your settings and the Storage partition to another device and use the [IMG-legacy](https://github.com/mikopbx/Core/releases/download/2026.12.32/mikopbx-2026.12.32-x86_64-legacy.img) image. If the firewall is on, check access to the services you need from each network after the update. Incoming caller numbers keep only Latin letters, digits and `* # + _ . @ -` - if your provider uses other characters, check your incoming routes. Integrations need an API key with write access to read passwords.
+
 ## MikoPBX 2026.11.1
 
 **Release date:** December 16, 2026
